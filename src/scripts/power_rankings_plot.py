@@ -74,74 +74,96 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
     output_dir.mkdir(exist_ok=True)
     rows = compute_power_rankings()
     n = len(rows)
+
     text_color = "#1f2937"
     muted = "#6b7280"
+    grid_color = "#e5e5e5"
+    stripe = "#f7f7f8"
+    domain = (0.40, 0.93)  # chart part of the width; the table sits to its left
 
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=[r["vs_avg"] * 100 for r in rows],
-        y=list(range(n)),
-        orientation="h",
-        marker=dict(color=[TEAMS[r["team"]]["color"] for r in rows]),
-        width=0.72,
-        hoverinfo="skip",
-        error_x=dict(type="data", symmetric=False, color="#9ca3af", thickness=1.5, width=4,
-                     array=[(r["hi"] - r["vs_avg"]) * 100 for r in rows],
-                     arrayminus=[(r["vs_avg"] - r["lo"]) * 100 for r in rows]),
-    ))
+    shapes, annotations = [], []
 
-    annotations = []
+    # Zebra stripes across the full width, table included.
+    for i in range(0, n, 2):
+        shapes.append(dict(type="rect", xref="paper", yref="y", x0=-0.01, x1=1.0, y0=i - 0.5, y1=i + 0.5,
+                           fillcolor=stripe, line=dict(width=0), layer="below"))
+    # Top-8 / bottom cut-off is noise early on; one divider after the top 10 helps scanning.
+    shapes.append(dict(type="line", xref="paper", yref="y", x0=-0.01, x1=1.0, y0=9.5, y1=9.5,
+                       line=dict(color="#d1d5db", width=1)))
+
     for i, r in enumerate(rows):
-        y = i
+        info = TEAMS[r["team"]]
+        lo, mid, hi = r["lo"] * 100, r["vs_avg"] * 100, r["hi"] * 100
+        # 95% interval: soft team-colored capsule
+        fig.add_trace(go.Scatter(x=[lo, hi], y=[i, i], mode="lines", hoverinfo="skip",
+                                 line=dict(color=info["color"], width=16), opacity=0.22))
+        fig.add_trace(go.Scatter(x=[lo, hi], y=[i, i], mode="lines", hoverinfo="skip",
+                                 line=dict(color=info["color"], width=2), opacity=0.55))
+        # Estimate: the same two-color dot as the standings chart's line ends
+        fig.add_trace(go.Scatter(x=[mid], y=[i], mode="markers", hoverinfo="skip",
+                                 marker=dict(size=22, color=info["color"], line=dict(color=info["color2"], width=3))))
+        annotations.append(dict(x=hi + 1.5, y=i, xref="x", yref="y", xanchor="left", showarrow=False,
+                                text=f"<b>{mid:.0f}%</b>", font=dict(size=15, color=text_color)))
+
+        # Table columns (paper x)
         annotations += [
-            dict(x=-38, y=y, text=f"<b>{r['rank']}</b>", xanchor="right", font=dict(size=14, color=text_color)),
-            dict(x=-27, y=y, text=TEAMS[r["team"]]["name"], xanchor="left", font=dict(size=13, color=text_color)),
-            dict(x=-1.5, y=y, text=f"{r['w']}-{r['l']}", xanchor="right", font=dict(size=12, color=muted)),
-            dict(x=r["hi"] * 100 + 1, y=y, text=f"{r['vs_avg'] * 100:.0f}%", xanchor="left",
-                 font=dict(size=12, color=text_color)),
+            dict(x=0.03, y=i, text=f"<b>{r['rank']}</b>", xanchor="right", font=dict(size=18, color=text_color)),
+            dict(x=0.095, y=i, text=info["name"], xanchor="left", font=dict(size=16, color=text_color)),
+            dict(x=0.29, y=i, text=f"{r['w']}-{r['l']}", xanchor="right", font=dict(size=15, color=muted)),
         ]
         delta = r["record_rank"] - r["rank"]
-        if abs(delta) >= 2:
-            up = delta > 0
+        if delta:
             annotations.append(dict(
-                x=r["hi"] * 100 + 7, y=y, xanchor="left",
-                text=f"{'▲' if up else '▼'} {abs(delta)} vs record",
-                font=dict(size=10, color="#16a34a" if up else "#dc2626")))
-    for a in annotations:
-        a.update(xref="x", yref="y", showarrow=False, yanchor="middle")
-
-    for i, r in enumerate(rows):
+                x=0.355, y=i, xanchor="right",
+                text=f"<b>{'▲' if delta > 0 else '▼'}{abs(delta)}</b>",
+                font=dict(size=13, color="#059669" if delta > 0 else "#dc2626")))
         logo = get_logo_base64(r["team"])
         if logo:
-            fig.add_layout_image(dict(source=logo, xref="x", yref="y", x=-32, y=i,
-                                      sizex=5, sizey=0.8, xanchor="center", yanchor="middle"))
+            fig.add_layout_image(dict(source=logo, xref="paper", yref="y", x=0.062, y=i,
+                                      sizex=0.045, sizey=0.8, xanchor="center", yanchor="middle"))
+    for a in annotations:
+        a.setdefault("xref", "paper")
+        a.setdefault("yref", "y")
+        a.update(showarrow=False, yanchor="middle")
+
+    # Column headers
+    for x, text, anchor in [(0.29, "W-L", "right"), (0.355, "vs W%", "right")]:
+        annotations.append(dict(x=x, y=-0.95, xref="paper", yref="y", text=text, xanchor=anchor, yanchor="middle",
+                                showarrow=False, font=dict(size=12, color=muted)))
+    annotations.append(dict(x=50, y=-0.95, xref="x", yref="y", text="average team", xanchor="center",
+                            yanchor="middle", showarrow=False, font=dict(size=12, color=muted)))
 
     today = datetime.now().strftime("%B %d, %Y")
     annotations += [
-        dict(x=0.5, y=1.05, xref="paper", yref="paper", showarrow=False, xanchor="center",
-             text="NBA Power Rankings", font=dict(size=20, color=text_color)),
-        dict(x=0.5, y=1.025, xref="paper", yref="paper", showarrow=False, xanchor="center",
-             text=f"{season_label('–')} Season  ·  {today}  ·  ranked by who you beat, not just how often",
-             font=dict(size=11, color=muted)),
-        dict(x=0.5, y=-0.03, xref="paper", yref="paper", showarrow=False, xanchor="center",
-             text="Bar = chance to beat a league-average team (Bradley-Terry fit to every head-to-head result)  ·  whiskers = 95% interval",
-             font=dict(size=11, color=muted)),
+        dict(x=0, y=1.075, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
+             text="<b>NBA Power Rankings</b>", font=dict(size=32, color=text_color)),
+        dict(x=0, y=1.05, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
+             text=f"{season_label('-')} Season · Ranked by who you beat · {today}", font=dict(size=16, color=muted)),
+        dict(x=0, y=-0.035, xref="paper", yref="paper", xanchor="left", yanchor="top", showarrow=False,
+             text="Dot = chance to beat an average team · band = 95% range · "
+                  "Bradley-Terry model fit to every head-to-head result",
+             font=dict(size=13, color=muted)),
     ]
 
     fig.update_layout(
+        shapes=shapes,
         annotations=annotations,
         font=dict(family="Arial, Helvetica, sans-serif", color=text_color),
         paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
+        plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
-        xaxis=dict(range=[-41, 125], showgrid=False, zeroline=False, showticklabels=False),
-        yaxis=dict(range=[n - 0.4, -0.6], showgrid=False, zeroline=False, showticklabels=False),
-        shapes=[dict(type="line", x0=50, x1=50, y0=-0.5, y1=n - 0.5, xref="x", yref="y",
-                     line=dict(color="#d1d5db", width=1, dash="dot"))],
-        width=800,
-        height=1100,
-        margin=dict(l=10, r=10, t=80, b=40),
+        xaxis=dict(domain=list(domain), range=[5, 100], tickvals=[25, 50, 75, 100], ticktext=["25%", "50%", "75%", "100%"], ticksuffix="%", side="top",
+                   gridcolor=grid_color, zeroline=False, showline=False,
+                   tickfont=dict(size=13, color=muted)),
+        yaxis=dict(range=[n - 0.5, -1.4], showgrid=False, zeroline=False, showticklabels=False),
+        width=1200,
+        height=1950,
+        margin=dict(l=20, r=30, t=175, b=90),
     )
+    # Emphasize the 50% line like the .500 line on the standings chart
+    fig.add_shape(type="line", xref="x", yref="y", x0=50, x1=50, y0=-0.5, y1=n - 0.5,
+                  line=dict(color="#9ca3af", width=2), layer="below")
 
     output_path = output_dir / "power_rankings.png"
     fig.write_image(str(output_path), scale=2)

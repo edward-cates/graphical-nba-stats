@@ -355,6 +355,16 @@ PAGE_CSS = """
         .team-grid a:hover { border-color: #ccc; }
         .team-grid img { width: 32px; height: 32px; object-fit: contain; }
         .team-grid .rec { margin-left: auto; color: var(--text-muted); font-size: 0.85rem; }
+        @media (max-width: 640px) {
+            /* Opponent table becomes one card per opponent: rank, name, series, then the games underneath */
+            thead { display: none; }
+            tr { display: grid; grid-template-columns: 2rem 1fr auto; align-items: baseline; column-gap: 0.5rem;
+                 padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border-light); }
+            tr:last-child { border-bottom: none; }
+            td { padding: 0; border: none; white-space: normal; }
+            td:first-child { color: var(--text-muted); font-size: 0.85rem; }
+            td.games { grid-column: 1 / -1; font-size: 0.85rem; margin-top: 0.2rem; }
+        }
         .site-footer { text-align: center; padding: 2rem 1.5rem; border-top: 1px solid var(--border-light); background: var(--bg-card);
                        font-size: 0.875rem; color: var(--text-muted); }
         .site-footer a { color: var(--text-secondary); }

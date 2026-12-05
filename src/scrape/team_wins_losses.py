@@ -9,11 +9,21 @@ import pytz
 EASTERN = pytz.timezone("US/Eastern")
 
 
-class GameResult(TypedDict):
+class GameResult(TypedDict, total=False):
     date: str
     opponent: str
     opponent_abbrev: str
     win: bool
+    home: bool  # added 2026-12; older caches lack these three
+    score: int
+    opp_score: int
+
+
+def _score(competitor: dict) -> int:
+    score = competitor.get("score", 0)
+    if isinstance(score, dict):
+        score = score.get("value", 0)
+    return int(float(score or 0))
 
 
 def get_team_wins_losses(team_abbreviation: str) -> list[GameResult]:
@@ -46,6 +56,9 @@ def get_team_wins_losses(team_abbreviation: str) -> list[GameResult]:
             "opponent": them["team"].get("shortDisplayName", ""),
             "opponent_abbrev": them["team"]["abbreviation"].lower(),
             "win": bool(us.get("winner")),
+            "home": us.get("homeAway") == "home",
+            "score": _score(us),
+            "opp_score": _score(them),
         })
 
     return results

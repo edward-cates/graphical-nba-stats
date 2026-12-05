@@ -370,6 +370,30 @@ def power_rankings_sitemap_images(date: str, date_human: str) -> str:
     </image:image>"""
 
 
+def teams_sitemap_block(date: str) -> str:
+    from src.site_content import FULL_NAMES, team_url
+    urls = ["/nba-teams/"] + [team_url(t) for t in FULL_NAMES]
+    entries = "".join(f"""
+  <url>
+    <loc>https://hoopsgraphs.com{u}</loc>
+    <lastmod>{date}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>{"0.8" if u == "/nba-teams/" else "0.7"}</priority>
+  </url>""" for u in urls)
+    return f"<!-- Teams -->{entries}\n  <!-- /Teams -->"
+
+
+def update_text_content(date: str, prev_date: str):
+    """Weekly summaries under each new week, the homepage 'This Week' box, and the 30 team pages."""
+    from src.site_content import SUMMARIES, insert_week_summary, replace_between, this_week_html, write_team_pages
+    for page, summary in SUMMARIES.items():
+        insert_week_summary(ROOT / "src" / "web" / page, date, summary(date, prev_date))
+    index = ROOT / "src" / "web" / "index.html"
+    index.write_text(replace_between(index.read_text(), "<!-- this-week -->", "<!-- /this-week -->",
+                                     this_week_html(date, prev_date)))
+    write_team_pages(datetime.strptime(date, "%Y-%m-%d"))
+
+
 def update_sitemap(date: str, date_human: str, prev_date: str):
     path = ROOT / "src" / "web" / "sitemap.xml"
     content = path.read_text()
@@ -409,6 +433,9 @@ def update_sitemap(date: str, date_human: str, prev_date: str):
 
     content = insert_after_in_section(content, "<!-- Power Rankings Archive -->", "<priority>0.9</priority>",
                                       power_rankings_sitemap_images(date, date_human))
+
+    from src.site_content import replace_between
+    content = replace_between(content, "<!-- Teams -->", "<!-- /Teams -->", teams_sitemap_block(date))
 
     path.write_text(content)
 
@@ -462,6 +489,7 @@ def main():
     update_head_to_head_html(DATE, DATE_HUMAN, WEEK)
     update_east_vs_west_html(DATE, DATE_HUMAN, WEEK)
     update_power_rankings_html(DATE, DATE_HUMAN, WEEK)
+    update_text_content(DATE, PREV_DATE)
     update_sitemap(DATE, DATE_HUMAN, PREV_DATE)
     print()
 

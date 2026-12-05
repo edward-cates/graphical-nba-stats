@@ -242,7 +242,72 @@
         .site-footer a:hover {
             text-decoration: underline;
         }
+
+        /* site-nav */
+        .site-nav { background: #111; border-top: 1px solid rgba(255,255,255,0.08); }
+        .site-nav ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem;
+                       max-width: 1100px; margin: 0 auto; padding: 0.7rem 1rem; }
+        .site-nav a { color: rgba(248,246,243,0.75); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+        .site-nav a:hover, .site-nav a[aria-current] { color: #fff; }
+        .site-nav a[aria-current] { border-bottom: 2px solid #fff; padding-bottom: 2px; }
+        .week-summary { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; margin: -0.75rem 0 1.25rem; max-width: 820px; }
+        .week-summary a { color: inherit; }
+        /* /site-nav */
     </style>
+    <!-- seo-jsonld -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hoopsgraphs.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Standings",
+      "item": "https://hoopsgraphs.com/nba-standings/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "contentUrl": "https://hoopsgraphs.com/nba-standings/eastern-conference/latest.png",
+  "name": "NBA Eastern Conference Standings Over Time",
+  "caption": "Cumulative games over .500 for every Eastern Conference team, updated weekly",
+  "creditText": "Hoops Graphs",
+  "creator": {
+    "@type": "Organization",
+    "name": "Hoops Graphs",
+    "url": "https://hoopsgraphs.com/"
+  },
+  "copyrightNotice": "Hoops Graphs"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "contentUrl": "https://hoopsgraphs.com/nba-standings/western-conference/latest.png",
+  "name": "NBA Western Conference Standings Over Time",
+  "caption": "Cumulative games over .500 for every Western Conference team, updated weekly",
+  "creditText": "Hoops Graphs",
+  "creator": {
+    "@type": "Organization",
+    "name": "Hoops Graphs",
+    "url": "https://hoopsgraphs.com/"
+  },
+  "copyrightNotice": "Hoops Graphs"
+}
+    </script>
+    <!-- /seo-jsonld -->
 </head>
 <body>
     <header class="site-header">
@@ -251,6 +316,9 @@
             <p class="tagline">Complete archive of weekly standings graphs for the 2026–27 season</p>
         </div>
     </header>
+    <!-- site-nav -->
+    <nav class="site-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/nba-standings/" aria-current="page">Standings</a></li><li><a href="/nba-power-rankings/">Power Rankings</a></li><li><a href="/nba-head-to-head/">Head-to-Head</a></li><li><a href="/nba-east-vs-west/">East vs West</a></li><li><a href="/nba-teams/">Teams</a></li></ul></nav>
+    <!-- /site-nav -->
     
     <nav class="breadcrumb">
         <a href="/">Home</a> → Standings
@@ -264,6 +332,7 @@
                 <h2>Week 7</h2>
                 <time datetime="2026-12-02">December 2, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 17-5 (+12) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 4-18. In the West, the <a href="/nba-teams/houston-rockets/">Rockets</a> lead at 17-5 (+12) and the <a href="/nba-teams/sacramento-kings/">Kings</a> sit last at 2-18. Hottest this week: the <a href="/nba-teams/houston-rockets/">Rockets</a> (4-0). Coldest: the <a href="/nba-teams/phoenix-suns/">Suns</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -316,6 +385,7 @@
                 <h2>Week 6</h2>
                 <time datetime="2026-11-24">November 24, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 14-4 (+10) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 2-16. In the West, the <a href="/nba-teams/los-angeles-lakers/">Lakers</a> lead at 15-3 (+12) and the <a href="/nba-teams/sacramento-kings/">Kings</a> sit last at 2-15. Hottest this week: the <a href="/nba-teams/new-york-knicks/">Knicks</a> (4-0). Coldest: the <a href="/nba-teams/la-clippers/">Clippers</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -368,6 +438,7 @@
                 <h2>Week 5</h2>
                 <time datetime="2026-11-17">November 17, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 12-3 (+9) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 1-13. In the West, the <a href="/nba-teams/los-angeles-lakers/">Lakers</a> lead at 12-2 (+10) and the <a href="/nba-teams/utah-jazz/">Jazz</a> sit last at 1-13. Hottest this week: the <a href="/nba-teams/miami-heat/">Heat</a> (4-0). Coldest: the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -420,6 +491,7 @@
                 <h2>Week 4</h2>
                 <time datetime="2026-11-10">November 10, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 9-2 (+7) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 1-9. In the West, the <a href="/nba-teams/los-angeles-lakers/">Lakers</a> lead at 10-2 (+8) and the <a href="/nba-teams/utah-jazz/">Jazz</a> sit last at 1-9. Hottest this week: the <a href="/nba-teams/los-angeles-lakers/">Lakers</a> (4-0). Coldest: the <a href="/nba-teams/washington-wizards/">Wizards</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -472,6 +544,7 @@
                 <h2>Week 3</h2>
                 <time datetime="2026-11-03">November 3, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 7-1 (+6) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 1-6. In the West, the <a href="/nba-teams/houston-rockets/">Rockets</a> lead at 7-1 (+6) and the <a href="/nba-teams/utah-jazz/">Jazz</a> sit last at 1-6. Hottest this week: the <a href="/nba-teams/philadelphia-76ers/">76ers</a> (4-0). Coldest: the <a href="/nba-teams/charlotte-hornets/">Hornets</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -524,6 +597,7 @@
                 <h2>Week 2</h2>
                 <time datetime="2026-10-27">October 27, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/detroit-pistons/">Pistons</a> lead at 3-0 (+3) and the <a href="/nba-teams/new-york-knicks/">Knicks</a> sit last at 0-3. In the West, the <a href="/nba-teams/houston-rockets/">Rockets</a> lead at 4-0 (+4) and the <a href="/nba-teams/sacramento-kings/">Kings</a> sit last at 0-3. Hottest this week: the <a href="/nba-teams/houston-rockets/">Rockets</a> (4-0). Coldest: the <a href="/nba-teams/miami-heat/">Heat</a> (0-4).</p>
 
             <div class="standings-grid">
                 <article class="standings-card">
@@ -576,6 +650,7 @@
                 <h2>Week 1</h2>
                 <time datetime="2026-10-21">October 21, 2026</time>
             </header>
+            <p class="week-summary">In the East, the <a href="/nba-teams/detroit-pistons/">Pistons</a> lead at 1-0 (+1) and the <a href="/nba-teams/washington-wizards/">Wizards</a> sit last at 0-0. In the West, the <a href="/nba-teams/oklahoma-city-thunder/">Thunder</a> lead at 1-0 (+1) and the <a href="/nba-teams/utah-jazz/">Jazz</a> sit last at 0-0.</p>
 
             <div class="standings-grid">
                 <article class="standings-card">

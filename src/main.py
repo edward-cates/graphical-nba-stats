@@ -16,6 +16,8 @@ if env_path.exists():
 
 app = FastAPI()
 
+TEAM_SLUGS = {p.stem for p in Path("src/web/teams").glob("*.html")}
+
 
 @app.middleware("http")
 async def answer_head_requests(request, call_next):
@@ -1120,6 +1122,21 @@ async def nba_east_vs_west():
 @app.get("/nba-power-rankings/", response_class=HTMLResponse)
 async def nba_power_rankings():
     with open("src/web/nba-power-rankings.html", "r") as f:
+        return f.read()
+
+
+@app.get("/nba-teams/", response_class=HTMLResponse)
+async def nba_teams():
+    with open("src/web/nba-teams.html", "r") as f:
+        return f.read()
+
+
+@app.get("/nba-teams/{team_slug}/", response_class=HTMLResponse)
+async def nba_team(team_slug: str):
+    # Only the 30 generated pages; the slug never touches the filesystem path unchecked.
+    if team_slug not in TEAM_SLUGS:
+        return HTMLResponse("Not found", status_code=404)
+    with open(f"src/web/teams/{team_slug}.html", "r") as f:
         return f.read()
 
 

@@ -12,9 +12,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Primary SEO Meta Tags -->
-    <title>NBA Graphs & Charts | Standings Over Time, East vs West, Head-to-Head | 2026-27</title>
-    <meta name="description" content="NBA visualizations updated weekly: standings over time, head-to-head, and East vs West conference battle. Clean graphs for the 2026-27 season.">
-    <meta name="keywords" content="NBA standings over time, NBA head to head, NBA east vs west, NBA graphs, NBA charts, NBA 2026-27 season, Eastern Conference, Western Conference">
+    <title>NBA Power Rankings & Standings Graphs | Head-to-Head, East vs West | 2026-27</title>
+    <meta name="description" content="NBA graphs updated weekly: power rankings, standings over time, head-to-head records, East vs West and all 30 teams. Clean graphs for the 2026-27 season.">
+    <meta name="keywords" content="NBA power rankings, NBA standings over time, NBA head to head, NBA east vs west, NBA graphs, NBA charts, NBA 2026-27 season, Eastern Conference, Western Conference">
     <meta name="author" content="Hoops Graphs">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://hoopsgraphs.com/">
@@ -40,7 +40,7 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Hoops Graphs",
-        "description": "NBA visualizations updated weekly: standings over time, head-to-head records, and East vs West conference battle.",
+        "description": "NBA visualizations updated weekly: power rankings, standings over time, head-to-head records, East vs West conference battle and all 30 teams.",
         "url": "https://hoopsgraphs.com/"
     }
     </script>
@@ -73,6 +73,14 @@
                 "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "We update all NBA graphs weekly, typically on Tuesdays. This cadence captures meaningful movement while keeping the archive manageable."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How are the power rankings calculated?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Each team gets a strength rating from a Bradley-Terry model fit to every game played this season, so beating a good team counts more than beating a bad one. The rankings show each team's chance to beat a league-average team, with a 95% range."
                 }
             },
             {
@@ -460,18 +468,51 @@
                 gap: 0.5rem;
             }
         }
+
+        /* site-nav */
+        .site-nav { background: #111; border-top: 1px solid rgba(255,255,255,0.08); }
+        .site-nav ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem;
+                       max-width: 1100px; margin: 0 auto; padding: 0.7rem 1rem; }
+        .site-nav a { color: rgba(248,246,243,0.75); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+        .site-nav a:hover, .site-nav a[aria-current] { color: #fff; }
+        .site-nav a[aria-current] { border-bottom: 2px solid #fff; padding-bottom: 2px; }
+        .week-summary { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; margin: -0.75rem 0 1.25rem; max-width: 820px; }
+        .week-summary a { color: inherit; }
+        /* /site-nav */
+
+        /* this-week */
+        .this-week { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 8px; padding: 1.5rem 1.75rem; margin-bottom: 3.5rem; }
+        .this-week h2 { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.5rem; font-weight: 400; margin-bottom: 0.75rem; }
+        .this-week ul { list-style: none; display: grid; gap: 0.6rem; }
+        .this-week li { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; }
+        .this-week li a { color: var(--text-primary); }
+        .this-week .tw-label { font-weight: 600; text-decoration: none; margin-right: 0.35rem; }
+        /* /this-week */
     </style>
 </head>
 <body>
     <header class="site-header">
         <div class="header-content">
             <span class="season-badge">2026–27 Season</span>
-            <h1>Hoops Graphs</h1>
-            <p class="tagline">Simple NBA visualizations, updated weekly.</p>
+            <h1>NBA Graphs &amp; Power Rankings</h1>
+            <p class="tagline">Hoops Graphs · simple NBA visualizations, updated weekly.</p>
         </div>
     </header>
+    <!-- site-nav -->
+    <nav class="site-nav" aria-label="Site"><ul><li><a href="/" aria-current="page">Home</a></li><li><a href="/nba-standings/">Standings</a></li><li><a href="/nba-power-rankings/">Power Rankings</a></li><li><a href="/nba-head-to-head/">Head-to-Head</a></li><li><a href="/nba-east-vs-west/">East vs West</a></li><li><a href="/nba-teams/">Teams</a></li></ul></nav>
+    <!-- /site-nav -->
     
     <main>
+        <!-- this-week -->
+        <section class="this-week">
+            <h2>This Week in the NBA</h2>
+            <ul>
+                <li><a class="tw-label" href="/nba-power-rankings/">Power Rankings</a> The <a href="/nba-teams/houston-rockets/">Rockets</a> are No. 1 with a 79% chance to beat an average team, ahead of the <a href="/nba-teams/san-antonio-spurs/">Spurs</a> and <a href="/nba-teams/philadelphia-76ers/">76ers</a>. Biggest risers: <a href="/nba-teams/atlanta-hawks/">Hawks</a> (+5) and <a href="/nba-teams/utah-jazz/">Jazz</a> (+4). Biggest drops: <a href="/nba-teams/denver-nuggets/">Nuggets</a> (-6) and <a href="/nba-teams/golden-state-warriors/">Warriors</a> (-4). Biggest gap from the standings: the <a href="/nba-teams/utah-jazz/">Jazz</a> rank 23 at 5-17, 5 spots above their win% rank.</li>
+                <li><a class="tw-label" href="/nba-standings/">Standings</a> In the East, the <a href="/nba-teams/philadelphia-76ers/">76ers</a> lead at 17-5 (+12) and the <a href="/nba-teams/milwaukee-bucks/">Bucks</a> sit last at 4-18. In the West, the <a href="/nba-teams/houston-rockets/">Rockets</a> lead at 17-5 (+12) and the <a href="/nba-teams/sacramento-kings/">Kings</a> sit last at 2-18. Hottest this week: the <a href="/nba-teams/houston-rockets/">Rockets</a> (4-0). Coldest: the <a href="/nba-teams/phoenix-suns/">Suns</a> (0-4).</li>
+                <li><a class="tw-label" href="/nba-east-vs-west/">East vs West</a> The West leads the inter-conference series 48-27 (.640). This week: East 6, West 4.</li>
+            </ul>
+        </section>
+        <!-- /this-week -->
         <!-- STANDINGS SECTION -->
         <section class="graph-section">
             <header class="section-header">

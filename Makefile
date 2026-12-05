@@ -1,4 +1,4 @@
-.PHONY: lint up scrape scrape-all standings-east standings-west head-to-head east-vs-west playoff-bracket
+.PHONY: lint up scrape scrape-all standings-east standings-west head-to-head east-vs-west playoff-bracket power-rankings
 
 PYTHON := $(shell conda run -n nba which python)
 
@@ -40,3 +40,6 @@ playoff-bracket:
 	@cp .bracket/playoff_bracket.png img/playoff-bracket/latest.png
 	@echo "\033[32m✓ wrote img/playoff-bracket/latest.png\033[0m"
 
+
+power-rankings:
+	@python -m src.scripts.power_rankings_plot

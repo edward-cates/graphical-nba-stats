@@ -969,8 +969,67 @@ async def east_vs_west_2025_12_24():
 
 
 # =============================================================================
+# POWER RANKINGS
+# =============================================================================
+
+
+# =============================================================================
 # LATEST (stable URLs for SEO - serve image directly, no redirect)
 # =============================================================================
+
+@app.get("/nba-power-rankings/2026-12-02.png")
+async def power_rankings_2026_12_02():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-12-02.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
+
+@app.get("/nba-power-rankings/2026-11-24.png")
+async def power_rankings_2026_11_24():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-11-24.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
+
+@app.get("/nba-power-rankings/2026-11-17.png")
+async def power_rankings_2026_11_17():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-11-17.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
+
+@app.get("/nba-power-rankings/2026-11-10.png")
+async def power_rankings_2026_11_10():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-11-10.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
+
+@app.get("/nba-power-rankings/2026-11-03.png")
+async def power_rankings_2026_11_03():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-11-03.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
+
+@app.get("/nba-power-rankings/2026-10-27.png")
+async def power_rankings_2026_10_27():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-10-27.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )
+
 
 @app.get("/nba-standings/eastern-conference/latest.png")
 async def standings_east_latest():
@@ -1000,6 +1059,14 @@ async def head_to_head_latest():
 async def east_vs_west_latest():
     return FileResponse(
         "img/east-vs-west/nba-east-vs-west-2026-12-02.png",
+        media_type="image/png",
+    )
+
+
+@app.get("/nba-power-rankings/latest.png")
+async def power_rankings_latest():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-2026-12-02.png",
         media_type="image/png",
     )
 
@@ -1047,6 +1114,12 @@ async def nba_head_to_head():
 @app.get("/nba-east-vs-west/", response_class=HTMLResponse)
 async def nba_east_vs_west():
     with open("src/web/nba-east-vs-west.html", "r") as f:
+        return f.read()
+
+
+@app.get("/nba-power-rankings/", response_class=HTMLResponse)
+async def nba_power_rankings():
+    with open("src/web/nba-power-rankings.html", "r") as f:
         return f.read()
 
 

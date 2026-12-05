@@ -42,6 +42,7 @@ jobs:
             .standings/*.png
             .head_to_head/*.png
             .conference_battle/*.png
+            .power_rankings/*.png
           include-hidden-files: true
 
       - name: Commit and push

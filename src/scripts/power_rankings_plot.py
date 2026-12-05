@@ -7,6 +7,7 @@ which keeps unbeaten/winless teams finite and the graph connected early in the s
 """
 
 import base64
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import plotly.graph_objects as go
 
 from src.season import season_label
 from src.scrape.teams import TEAMS
-from src.scripts.head_to_head_plot import get_head_to_head_cached
+from src.scrape.team_wins_losses import get_team_wins_losses_cached
 
 LOGO_DIR = Path("img/logos")
 
@@ -50,8 +51,19 @@ def bradley_terry(wins: dict) -> tuple[dict, dict]:
     return dict(zip(teams, s)), dict(zip(teams, se))
 
 
-def compute_power_rankings() -> list[dict]:
-    wins = get_head_to_head_cached()["wins"]
+def head_to_head_wins(before: str | None = None) -> dict:
+    """wins[a][b] = games a won vs b, counting only games dated before `before` (YYYY-MM-DD)."""
+    cutoff = before[2:] if before else None  # game dates are YY-MM-DD
+    wins = {team: {opp: 0 for opp in TEAMS} for team in TEAMS}
+    for team in TEAMS:
+        for game in get_team_wins_losses_cached(team):
+            if game["win"] and game["opponent_abbrev"] in TEAMS and (not cutoff or game["date"] < cutoff):
+                wins[team][game["opponent_abbrev"]] += 1
+    return wins
+
+
+def compute_power_rankings(before: str | None = None) -> list[dict]:
+    wins = head_to_head_wins(before)
     strength, se = bradley_terry(wins)
     rows = []
     for team, s in strength.items():
@@ -62,17 +74,21 @@ def compute_power_rankings() -> list[dict]:
                      "vs_avg": s / (s + 1),
                      "lo": lo / (lo + 1), "hi": hi / (hi + 1)})  # 95% interval  # chance to beat a league-average team
     rows.sort(key=lambda r: -r["strength"])
-    # Rank by plain win% for the "vs record" arrows (ties share the better rank).
+    # "vs W%" arrows: spots above/below the team's win% rank. Teams tied on win% share
+    # a range of ranks; anywhere inside that range counts as no move.
     pct = {r["team"]: r["w"] / max(r["w"] + r["l"], 1) for r in rows}
     for i, r in enumerate(rows):
-        r["rank"] = i + 1
-        r["record_rank"] = 1 + sum(p > pct[r["team"]] for p in pct.values())
+        r["rank"] = rank = i + 1
+        best = 1 + sum(p > pct[r["team"]] for p in pct.values())
+        worst = sum(p >= pct[r["team"]] for p in pct.values())
+        r["vs_record"] = best - rank if rank < best else (worst - rank if rank > worst else 0)
     return rows
 
 
-def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
+def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings"), before: str | None = None):
+    """Render the rankings. `before` (YYYY-MM-DD) backfills a past week: only earlier games count."""
     output_dir.mkdir(exist_ok=True)
-    rows = compute_power_rankings()
+    rows = compute_power_rankings(before)
     n = len(rows)
 
     text_color = "#1f2937"
@@ -112,7 +128,7 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
             dict(x=0.095, y=i, text=info["name"], xanchor="left", font=dict(size=16, color=text_color)),
             dict(x=0.29, y=i, text=f"{r['w']}-{r['l']}", xanchor="right", font=dict(size=15, color=muted)),
         ]
-        delta = r["record_rank"] - r["rank"]
+        delta = r["vs_record"]
         if delta:
             annotations.append(dict(
                 x=0.355, y=i, xanchor="right",
@@ -134,7 +150,7 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
     annotations.append(dict(x=50, y=-0.95, xref="x", yref="y", text="average team", xanchor="center",
                             yanchor="middle", showarrow=False, font=dict(size=12, color=muted)))
 
-    today = datetime.now().strftime("%B %d, %Y")
+    today = (datetime.strptime(before, "%Y-%m-%d") if before else datetime.now()).strftime("%B %d, %Y")
     annotations += [
         dict(x=0, y=1.075, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
              text="<b>NBA Power Rankings</b>", font=dict(size=32, color=text_color)),
@@ -153,7 +169,7 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
         paper_bgcolor="#ffffff",
         plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
-        xaxis=dict(domain=list(domain), range=[5, 100], tickvals=[25, 50, 75, 100], ticktext=["25%", "50%", "75%", "100%"], ticksuffix="%", side="top",
+        xaxis=dict(domain=list(domain), range=[5, 112], tickvals=[25, 50, 75, 100], ticktext=["25%", "50%", "75%", "100%"], ticksuffix="%", side="top",
                    gridcolor=grid_color, zeroline=False, showline=False,
                    tickfont=dict(size=13, color=muted)),
         yaxis=dict(range=[n - 0.5, -1.4], showgrid=False, zeroline=False, showticklabels=False),
@@ -172,4 +188,4 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings")):
 
 
 if __name__ == "__main__":
-    generate_power_rankings_plot()
+    generate_power_rankings_plot(before=sys.argv[1] if len(sys.argv) > 1 else None)

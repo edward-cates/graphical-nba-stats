@@ -29,6 +29,11 @@
       <image:title>NBA East vs West Conference Battle - Latest</image:title>
       <image:caption>Current NBA inter-conference record graph, updated weekly</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/latest.png</image:loc>
+      <image:title>NBA Power Rankings - Latest</image:title>
+      <image:caption>Current NBA power rankings by strength of wins, updated weekly</image:caption>
+    </image:image>
   </url>
 
   <!-- Playoff Bracket -->
@@ -461,6 +466,44 @@
     </image:image>
   </url>
   
+  <!-- Power Rankings Archive -->
+  <url>
+    <loc>https://hoopsgraphs.com/nba-power-rankings/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-12-02.png</image:loc>
+      <image:title>NBA Power Rankings - December 2, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through December 2, 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-11-24.png</image:loc>
+      <image:title>NBA Power Rankings - November 24, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through November 24, 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-11-17.png</image:loc>
+      <image:title>NBA Power Rankings - November 17, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through November 17, 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-11-10.png</image:loc>
+      <image:title>NBA Power Rankings - November 10, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through November 10, 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-11-03.png</image:loc>
+      <image:title>NBA Power Rankings - November 3, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through November 3, 2026</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/2026-10-27.png</image:loc>
+      <image:title>NBA Power Rankings - October 27, 2026</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through October 27, 2026</image:caption>
+    </image:image>
+  </url>
+
   <!-- East vs West Archive -->
   <url>
     <loc>https://hoopsgraphs.com/nba-east-vs-west/</loc>

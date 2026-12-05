@@ -50,6 +50,7 @@ def generate_graphs():
         ("West standings", ["src.scripts.standings_plot", "west"]),
         ("Head-to-head", ["src.scripts.head_to_head_plot"]),
         ("East vs West", ["src.scripts.conference_battle_plot"]),
+        ("Power rankings", ["src.scripts.power_rankings_plot"]),
     ]
     for label, module in targets:
         print(f"  {label}...")
@@ -74,11 +75,13 @@ def copy_images(date: str):
         (".standings/west_standings.png", f"img/standings/nba-western-conference-cumulative-standings-{date}.png"),
         (".head_to_head/head_to_head.png", f"img/head-to-head/nba-head-to-head-{date}.png"),
         (".conference_battle/conference_battle.png", f"img/east-vs-west/nba-east-vs-west-{date}.png"),
+        (".power_rankings/power_rankings.png", f"img/power-rankings/nba-power-rankings-{date}.png"),
     ]
     for src, dst in copies:
         src_path = ROOT / src
         if not src_path.exists():
             fatal(f"Generated image not found: {src}")
+        (ROOT / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src_path, ROOT / dst)
 
 
@@ -127,6 +130,10 @@ async def east_vs_west_{date_under}():
         headers=CACHE_HEADERS,
     )''',
         ),
+        (
+            "# POWER RANKINGS",
+            power_rankings_route(date, date_under),
+        ),
     ]
 
     for section_marker, route_block in routes:
@@ -146,6 +153,8 @@ async def east_vs_west_{date_under}():
         (r'(async def head_to_head_latest\(\):\s+return FileResponse\(\s+"img/head-to-head/nba-head-to-head-)\d{4}-\d{2}-\d{2}(\.png")',
          rf'\g<1>{date}\g<2>'),
         (r'(async def east_vs_west_latest\(\):\s+return FileResponse\(\s+"img/east-vs-west/nba-east-vs-west-)\d{4}-\d{2}-\d{2}(\.png")',
+         rf'\g<1>{date}\g<2>'),
+        (r'(async def power_rankings_latest\(\):\s+return FileResponse\(\s+"img/power-rankings/nba-power-rankings-)\d{4}-\d{2}-\d{2}(\.png")',
          rf'\g<1>{date}\g<2>'),
     ]
 
@@ -167,8 +176,8 @@ def update_index_html(date_human: str, week: int, games: str):
         fatal(f"Expected 1 week section-meta in index.html, found {n}")
     content, n = re.subn(r'<p class="section-meta">[A-Z][a-z]+ \d{1,2}, \d{4}</p>',
                          f'<p class="section-meta">{date_human}</p>', content)
-    if n != 2:
-        fatal(f"Expected 2 date-only section-meta in index.html, found {n}")
+    if n != 3:
+        fatal(f"Expected 3 date-only section-meta in index.html, found {n}")
     content = re.sub(r"Games over \.500 through ~?\d+ games played", f"Games over .500 through {games} games played", content)
 
     path.write_text(content)
@@ -306,12 +315,67 @@ def update_east_vs_west_html(date: str, date_human: str, week: int):
     path.write_text(content)
 
 
+def power_rankings_route(date: str, date_under: str) -> str:
+    return f'''@app.get("/nba-power-rankings/{date}.png")
+async def power_rankings_{date_under}():
+    return FileResponse(
+        "img/power-rankings/nba-power-rankings-{date}.png",
+        media_type="image/png",
+        headers=CACHE_HEADERS,
+    )'''
+
+
+def power_rankings_week_html(date: str, date_human: str, week: int) -> str:
+    return f'''
+        <!-- {date_human} -->
+        <article class="graph-week" id="{date}">
+            <header class="week-header">
+                <h2>Week {week}</h2>
+                <time datetime="{date}">{date_human}</time>
+            </header>
+
+            <article class="graph-card">
+                <figure>
+                    <a href="/nba-power-rankings/{date}.png" title="View full size">
+                        <img
+                            src="/nba-power-rankings/{date}.png"
+                            alt="NBA Power Rankings {date_human} - All 30 teams ranked by strength of their wins, with 95% ranges, in the {SEASON} NBA season"
+                            width="1200"
+                            height="1950"
+                            loading="lazy"
+                        >
+                    </a>
+                    <figcaption class="card-footer">
+                        Ranked by who you beat, not just how often
+                    </figcaption>
+                </figure>
+            </article>
+        </article>
+        '''
+
+
+def update_power_rankings_html(date: str, date_human: str, week: int):
+    path = ROOT / "src" / "web" / "nba-power-rankings.html"
+    content = path.read_text()
+    content = insert_after(content, "<main>\n", power_rankings_week_html(date, date_human, week))
+    path.write_text(content)
+
+
+def power_rankings_sitemap_images(date: str, date_human: str) -> str:
+    return f"""
+    <image:image>
+      <image:loc>https://hoopsgraphs.com/nba-power-rankings/{date}.png</image:loc>
+      <image:title>NBA Power Rankings - {date_human}</image:title>
+      <image:caption>NBA power rankings by strength of wins (Bradley-Terry) through {date_human}</image:caption>
+    </image:image>"""
+
+
 def update_sitemap(date: str, date_human: str, prev_date: str):
     path = ROOT / "src" / "web" / "sitemap.xml"
     content = path.read_text()
 
     # Bump lastmod only on the live pages, not on past seasons' archives.
-    for loc in ["/", "/nba-standings/", "/nba-head-to-head/", "/nba-east-vs-west/"]:
+    for loc in ["/", "/nba-standings/", "/nba-head-to-head/", "/nba-east-vs-west/", "/nba-power-rankings/"]:
         content = re.sub(rf"(<loc>https://hoopsgraphs.com{re.escape(loc)}</loc>\s*<lastmod>)[^<]+", rf"\g<1>{date}", content)
 
     standings_images = f"""
@@ -342,6 +406,9 @@ def update_sitemap(date: str, date_human: str, prev_date: str):
       <image:caption>Graph showing cumulative inter-conference record between East and West through {date_human}</image:caption>
     </image:image>"""
     content = insert_after_in_section(content, "<!-- East vs West Archive -->", "<priority>0.9</priority>", evw_images)
+
+    content = insert_after_in_section(content, "<!-- Power Rankings Archive -->", "<priority>0.9</priority>",
+                                      power_rankings_sitemap_images(date, date_human))
 
     path.write_text(content)
 
@@ -394,6 +461,7 @@ def main():
     update_standings_html(DATE, DATE_HUMAN, WEEK, GAMES)
     update_head_to_head_html(DATE, DATE_HUMAN, WEEK)
     update_east_vs_west_html(DATE, DATE_HUMAN, WEEK)
+    update_power_rankings_html(DATE, DATE_HUMAN, WEEK)
     update_sitemap(DATE, DATE_HUMAN, PREV_DATE)
     print()
 

@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import plotly.graph_objects as go
 
+from src.run_date import run_date
 from src.season import season_label
 from src.scrape.teams import TEAMS
 from src.scrape.team_wins_losses import get_team_wins_losses_cached
@@ -150,7 +151,7 @@ def generate_power_rankings_plot(output_dir: Path = Path(".power_rankings"), bef
     annotations.append(dict(x=50, y=-0.95, xref="x", yref="y", text="average team", xanchor="center",
                             yanchor="middle", showarrow=False, font=dict(size=12, color=muted)))
 
-    today = (datetime.strptime(before, "%Y-%m-%d") if before else datetime.now()).strftime("%B %d, %Y")
+    today = (datetime.strptime(before, "%Y-%m-%d") if before else run_date()).strftime("%B %d, %Y")
     annotations += [
         dict(x=0, y=1.075, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
              text="<b>NBA Power Rankings</b>", font=dict(size=32, color=text_color)),

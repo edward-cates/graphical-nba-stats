@@ -11,6 +11,7 @@ from pathlib import Path
 
 from src.scrape.team_wins_losses import get_team_wins_losses_cached
 from src.scrape.teams import TEAMS
+from src.run_date import run_date
 from src.season import season_label
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -608,7 +609,7 @@ def teams_index_page(today: datetime) -> str:
 
 
 def write_team_pages(today: datetime | None = None):
-    today = today or datetime.now()
+    today = today or run_date()
     ranks = {r["team"]: r for r in power()}
     out = ROOT / "src" / "web" / "teams"
     out.mkdir(exist_ok=True)

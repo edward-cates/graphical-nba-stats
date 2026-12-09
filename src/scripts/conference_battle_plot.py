@@ -8,6 +8,7 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 
+from src.run_date import run_date
 from src.season import season_label
 from src.scrape.teams import TEAMS
 from src.scrape.team_wins_losses import get_team_wins_losses_cached
@@ -208,7 +209,7 @@ def generate_conference_battle_plot(output_dir: Path = Path(".conference_battle"
     )
 
     # Title - more prominent
-    today = datetime.now().strftime("%B %d, %Y")
+    today = run_date().strftime("%B %d, %Y")
     fig.add_annotation(
         x=0.0, y=1.14,
         xref="paper", yref="paper",

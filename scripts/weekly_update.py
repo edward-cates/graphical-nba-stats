@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Weekly update: generates graphs, copies images, updates all site files."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.run_date import default_run_date  # noqa: E402
 from src.season import season_label  # noqa: E402
 
 SEASON = season_label()
@@ -441,7 +443,7 @@ def update_sitemap(date: str, date_human: str, prev_date: str):
 
 
 def main():
-    date_str = sys.argv[1] if len(sys.argv) > 1 else datetime.now().strftime("%Y-%m-%d")
+    date_str = sys.argv[1] if len(sys.argv) > 1 else default_run_date().strftime("%Y-%m-%d")
 
     try:
         date = datetime.strptime(date_str, "%Y-%m-%d")
@@ -449,6 +451,7 @@ def main():
         fatal(f"Invalid date format: {date_str}. Expected YYYY-MM-DD.")
 
     DATE = date.strftime("%Y-%m-%d")
+    os.environ["HOOPSGRAPHS_DATE"] = DATE  # graph titles use the same date (subprocesses inherit it)
     DATE_UNDER = DATE.replace("-", "_")
     DATE_HUMAN = human_date(date)
 

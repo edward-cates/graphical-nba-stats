@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import plotly.graph_objects as go
 
+from src.run_date import run_date
 from src.season import season_label
 from src.scrape.teams import TEAMS
 from src.scrape.team_wins_losses import get_team_wins_losses_cached
@@ -229,7 +230,7 @@ def generate_head_to_head_plot(output_dir: Path = Path(".head_to_head")):
     )
 
     # Title - clean and understated
-    today = datetime.now().strftime("%B %d, %Y")
+    today = run_date().strftime("%B %d, %Y")
     fig.add_annotation(
         x=0.5,
         y=1.045,

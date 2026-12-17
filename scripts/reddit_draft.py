@@ -12,14 +12,17 @@ summary = re.sub(r" ([.,])", r"\1", summary).strip()
 top = re.search(r"The (.+?) are No\. 1", summary)
 title = f"[OC] NBA power rankings by who you beat, not just how often: {top.group(1) if top else 'Week ' + week} No. 1 (Week {week})"
 img = sorted(glob.glob("img/power-rankings/nba-power-rankings-*.png"))[-1]
-body = ("Ratings come from a Bradley-Terry model on every game this season, so beating a good team counts "
-        "more than beating a bad one. Dots = rating, bars = 95% intervals.\n\n" + summary)
-comment = "Updated every Tuesday, along with standings-over-time and head-to-head graphs: hoopsgraphs.com"
+day = img.rsplit("-", 3)[-3:]
+day = "-".join(day).removesuffix(".png")
+body = (f"Graph: https://hoopsgraphs.com/nba-power-rankings/{day}.png\n\n"
+        "Ratings come from a Bradley-Terry model on every game this season, so beating a good team counts "
+        "more than beating a bad one. Dots = rating, bars = 95% intervals.\n\n" + summary +
+        f"\n\nSource: game results from ESPN, through {date}. Graph and model are mine (Python/Plotly). "
+        "Updated weekly with standings-over-time and head-to-head graphs at hoopsgraphs.com")
 
 def post(msg, *extra):
     subprocess.run(["zipper-post", *extra, msg], check=True)
 
-post(f"**r/nba draft, Week {week}.** Post the attached image (no Spoiler/NSFW; flair: Original Content or closest).", "--file", img)
+post(f"**r/nba draft, Week {week}.** Make a **Text** post: paste the title and body, then drag the attached graph into the body.", "--file", img)
 post(f"Title:\n```\n{title}\n```")
 post(f"Body:\n```\n{body}\n```")
-post(f"Comment:\n```\n{comment}\n```")

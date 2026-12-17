@@ -1,4 +1,4 @@
-"""Build this week's ready-to-paste r/nba post from the power-rankings page and post it to Zipper."""
+"""Build this week's r/nba post from the power-rankings page and post it to Zipper as copyable blocks."""
 import glob, html, re, subprocess, sys
 
 page = open("src/web/nba-power-rankings.html").read()
@@ -12,16 +12,14 @@ summary = re.sub(r" ([.,])", r"\1", summary).strip()
 top = re.search(r"The (.+?) are No\. 1", summary)
 title = f"[OC] NBA power rankings by who you beat, not just how often: {top.group(1) if top else 'Week ' + week} No. 1 (Week {week})"
 img = sorted(glob.glob("img/power-rankings/nba-power-rankings-*.png"))[-1]
+body = ("Ratings come from a Bradley-Terry model on every game this season, so beating a good team counts "
+        "more than beating a bad one. Dots = rating, bars = 95% intervals.\n\n" + summary)
+comment = "Updated every Tuesday, along with standings-over-time and head-to-head graphs: hoopsgraphs.com"
 
-msg = f"""**r/nba draft, Week {week}.** Post the attached image (no Spoiler/NSFW tags; flair: Original Content or closest).
+def post(msg, *extra):
+    subprocess.run(["zipper-post", *extra, msg], check=True)
 
-**Title:** {title}
-
-**Body text:**
-Ratings come from a Bradley-Terry model on every game this season, so beating a good team counts more than beating a bad one. Dots = rating, bars = 95% intervals.
-
-{summary}
-
-**Then comment on your own post:**
-Updated every Tuesday, along with standings-over-time and head-to-head graphs: hoopsgraphs.com"""
-subprocess.run(["zipper-post", "--file", img, msg], check=True)
+post(f"**r/nba draft, Week {week}.** Post the attached image (no Spoiler/NSFW; flair: Original Content or closest).", "--file", img)
+post(f"Title:\n```\n{title}\n```")
+post(f"Body:\n```\n{body}\n```")
+post(f"Comment:\n```\n{comment}\n```")

@@ -17,7 +17,7 @@ day = "-".join(day).removesuffix(".png")
 body = (f"Graph: https://hoopsgraphs.com/nba-power-rankings/{day}.png\n\n"
         "Ratings come from a Bradley-Terry model on every game this season, so beating a good team counts "
         "more than beating a bad one. Dots = rating, bars = 95% intervals.\n\n" + summary +
-        f"\n\nSource: game results from ESPN, through {date}. Graph and model are mine (Python/Plotly). "
+        f"\n\nSource: game results from ESPN (https://www.espn.com/nba/standings), through {date}. Graph and model are mine (Python/Plotly). "
         "Updated weekly with standings-over-time and head-to-head graphs at hoopsgraphs.com")
 
 def post(msg, *extra):

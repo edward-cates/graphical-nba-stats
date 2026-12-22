@@ -87,6 +87,9 @@ routes/archive entries/sitemap images, point `/latest` at the new week) and comm
 app-host deploys it: `~/code/app-host/autodeploy.sh` polls GitHub every 10 minutes and rebuilds
 when main moves (the box has no public SSH). Any push to main ships the same way.
 
+r/nba draft: agent-box cron runs `bin/reddit_task_when_graphs_land.sh` every 10 min; once a new power-rankings
+graph is live on the site it creates the Zipper task that posts the draft (`scripts/reddit_draft.py`).
+
 Manual run from agent-box: `bin/weekly_cron.sh` (same steps, then deploys immediately).
 
 Data comes from ESPN's schedule JSON (`site.api.espn.com/.../teams/<abbrev>/schedule`); the

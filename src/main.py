@@ -1293,6 +1293,12 @@ async def nba_east_vs_west_2025_26():
         return f.read()
 
 
+@app.get("/image-license/", response_class=HTMLResponse)
+async def image_license():
+    with open("src/web/image-license.html", "r") as f:
+        return f.read()
+
+
 @app.get("/sitemap.xml")
 async def sitemap():
     return FileResponse("src/web/sitemap.xml", media_type="application/xml")

@@ -295,6 +295,10 @@ def breadcrumbs(*crumbs: tuple[str, str]) -> dict:
     }
 
 
+# Terms for reusing the graphs; every ImageObject points here (Google's image license metadata).
+LICENSE_PATH = "/image-license/"
+
+
 def image_object(url: str, name: str, caption: str) -> dict:
     return {
         "@context": "https://schema.org",
@@ -305,6 +309,8 @@ def image_object(url: str, name: str, caption: str) -> dict:
         "creditText": "Hoops Graphs",
         "creator": {"@type": "Organization", "name": "Hoops Graphs", "url": SITE + "/"},
         "copyrightNotice": "Hoops Graphs",
+        "license": SITE + LICENSE_PATH,
+        "acquireLicensePage": SITE + LICENSE_PATH,
     }
 
 
@@ -428,7 +434,7 @@ def page_shell(*, title: str, description: str, path: str, og_image: str, h1: st
     </main>
 
     <footer class="site-footer">
-        <p><a href="/">Hoops Graphs</a> · Simple NBA visualizations, updated weekly</p>
+        <p><a href="/">Hoops Graphs</a> · Simple NBA visualizations, updated weekly · <a href="{LICENSE_PATH}">Image license</a></p>
     </footer>
 </body>
 </html>
@@ -608,6 +614,27 @@ def teams_index_page(today: datetime) -> str:
     )
 
 
+def license_page() -> str:
+    body = """        <h2>Using our graphs</h2>
+        <p class="lede">You may share and republish Hoops Graphs images for free, including on commercial sites, if you credit
+            "Hoops Graphs" with a link to <a href="https://hoopsgraphs.com/">hoopsgraphs.com</a>. Please don't remove the credit
+            or resell the images.</p>
+        <p class="lede">This covers our charts only: NBA team names and logos belong to their owners.</p>"""
+    crumbs = [("Home", "/"), ("Image license", LICENSE_PATH)]
+    return page_shell(
+        title="Image License | Hoops Graphs",
+        description="How you can share and republish Hoops Graphs images: free with credit and a link.",
+        path=LICENSE_PATH,
+        og_image="/nba-power-rankings/latest.png",
+        h1="Image License",
+        tagline="Free to share with credit and a link",
+        crumbs=crumbs,
+        body=body,
+        structured=[breadcrumbs(*crumbs)],
+        nav_current="",
+    )
+
+
 def write_team_pages(today: datetime | None = None):
     today = today or run_date()
     ranks = {r["team"]: r for r in power()}
@@ -616,6 +643,7 @@ def write_team_pages(today: datetime | None = None):
     for team in FULL_NAMES:
         (out / f"{slug(team)}.html").write_text(team_page(team, ranks, today))
     (ROOT / "src" / "web" / "nba-teams.html").write_text(teams_index_page(today))
+    (ROOT / "src" / "web" / "image-license.html").write_text(license_page())
 
 
 if __name__ == "__main__":
